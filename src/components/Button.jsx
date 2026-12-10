@@ -8,13 +8,13 @@ export default function Button({
   ...props
 }) {
   const variants = {
-    primary: 'border-accent bg-accent text-white hover:bg-neutral-700',
+    primary: 'border-accent bg-accent text-white hover:bg-ink',
 
-    secondary: 'border-line bg-subtle text-ink hover:bg-neutral-200',
+    secondary: 'border-line bg-subtle text-ink hover:bg-line',
 
     ghost: 'border-transparent bg-transparent text-ink hover:bg-subtle',
 
-    danger: 'border-danger bg-danger text-white hover:bg-red-800',
+    danger: 'border-danger bg-danger text-white hover:bg-danger',
   };
 
   const sizes = {
