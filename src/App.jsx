@@ -21,6 +21,9 @@ import GlassCard from './components/GlassCard';
 import Button from './components/Button';
 import NoteCard from './components/NoteCard';
 import NoteEditor from './components/NoteEditor';
+import Container from './components/Container';
+import SectionHeading from './components/SectionHeading';
+
 function Library({ favorites = false, onEdit }) {
   const { notes } = useNotes();
   const [query, setQuery] = useState('');
@@ -41,19 +44,20 @@ function Library({ favorites = false, onEdit }) {
   );
   return (
     <section className='space-y-5'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <h1 className='text-2xl font-semibold'>
-          {favorites ? 'Favorites' : 'All notes'}
-        </h1>
-        <Button primary onClick={() => onEdit(null)}>
-          <Plus size={16} /> New note
-        </Button>
-      </div>
+      <SectionHeading
+        title={favorites ? 'Favorites' : 'All notes'}
+        as='h1'
+        action={(
+          <Button primary onClick={() => onEdit(null)}>
+            <Plus size={16} /> New note
+          </Button>
+        )}
+      />
       <div className='flex flex-col gap-3 sm:flex-row'>
         <label className='relative flex-1'>
           <Search
             size={17}
-            className='absolute left-3 top-3 text-neutral-500'
+            className='absolute left-3 top-3 text-muted'
           />
           <input
             aria-label='Search notes'
@@ -80,18 +84,22 @@ function Library({ favorites = false, onEdit }) {
   );
 }
 function NoteGrid({ notes, onEdit }) {
-  return notes.length ? (
-    <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
-      {notes.map((n) => (
-        <NoteCard key={n.id} note={n} onEdit={onEdit} />
+  if (!notes.length) {
+    return (
+      <GlassCard>
+        <p className='text-muted'>
+          No matching notes. Create a note or change your filters.
+        </p>
+      </GlassCard>
+    );
+  }
+
+  return (
+    <div className='notes-grid'>
+      {notes.map((note) => (
+        <NoteCard key={note.id} note={note} onEdit={onEdit} />
       ))}
     </div>
-  ) : (
-    <GlassCard>
-      <p className='text-neutral-500'>
-        No matching notes. Create a note or change your filters.
-      </p>
-    </GlassCard>
   );
 }
 function Overview({ onEdit }) {
@@ -105,13 +113,13 @@ function Overview({ onEdit }) {
   return (
     <div className='space-y-10'>
       <GlassCard className='sm:p-10'>
-        <div className='mb-4 flex items-center gap-2 text-xs tracking-[.25em] text-neutral-500'>
+        <div className='text-eyebrow mb-4 flex items-center gap-2'>
           <Sparkles size={15} /> YOUR PERSONAL WORKSPACE
         </div>
-        <h1 className='max-w-4xl text-3xl font-semibold tracking-tight sm:text-5xl'>
+        <h1 className='text-display max-w-4xl'>
           Your thoughts, beautifully organized.
         </h1>
-        <p className='mt-4 max-w-2xl leading-relaxed text-neutral-500'>
+        <p className='mt-4 max-w-2xl leading-relaxed text-muted'>
           Capture ideas, organize your knowledge, and make space for your next
           big thought.
         </p>
@@ -129,7 +137,7 @@ function Overview({ onEdit }) {
       <div className='grid gap-6 sm:grid-cols-3'>
         {stats.map(([label, value, Icon]) => (
           <GlassCard key={label}>
-            <div className='flex justify-between text-sm text-neutral-500'>
+            <div className='flex justify-between text-sm text-muted'>
               {label}
               <Icon size={18} />
             </div>
@@ -140,15 +148,14 @@ function Overview({ onEdit }) {
         ))}
       </div>
       <section className='space-y-5'>
-        <div className='flex items-center justify-between'>
-          <h2 className='text-xl font-semibold'>Recent notes</h2>
-          <NavLink
-            to='/notes'
-            className='text-sm text-neutral-500 hover:underline'
-          >
-            View all
-          </NavLink>
-        </div>
+        <SectionHeading
+          title='Recent notes'
+          action={(
+            <NavLink to='/notes' className='text-sm text-muted hover:underline'>
+              View all
+            </NavLink>
+          )}
+        />
         <NoteGrid
           notes={[...notes]
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
@@ -164,7 +171,7 @@ export default function App() {
   const { storageError } = useNotes();
   return (
     <div className='flex min-h-screen flex-col'>
-      <header className='mx-auto w-full max-w-6xl px-4 pt-4'>
+      <Container as='header' className='pt-4'>
         <nav className='glass flex flex-wrap items-center justify-between gap-4 px-5 py-4'>
           <NavLink to='/' className='flex items-center gap-2 font-semibold'>
             <NotebookPen size={20} /> AMRA Notes AI
@@ -182,7 +189,7 @@ export default function App() {
                 className={({ isActive }) =>
                   isActive
                     ? 'font-semibold text-ink'
-                    : 'text-neutral-500 hover:text-ink'
+                    : 'text-muted hover:text-ink'
                 }
               >
                 {label}
@@ -193,10 +200,10 @@ export default function App() {
             </NavLink>
           </div>
         </nav>
-      </header>
-      <main className='mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:py-10'>
+      </Container>
+      <Container as='main' className='flex-1 py-7 sm:py-10'>
         {storageError && (
-          <p role='alert' className='mb-4 rounded-lg border p-3'>
+          <p role='alert' className='mb-4 rounded-lg border border-line p-3'>
             Local storage is unavailable. Changes may be lost when you close
             this page.
           </p>
@@ -213,12 +220,14 @@ export default function App() {
           />
           <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>
-      </main>
-      <footer className='border-t border-neutral-200'>
-        <div className='mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-6 text-xs text-neutral-500'>
-          <span>© 2026 AMRA Notes AI</span>
-          <span>Your personal workspace</span>
-        </div>
+      </Container>
+      <footer className='border-t border-line'>
+        <Container className='py-6'>
+          <div className='flex flex-wrap justify-between gap-2 text-xs text-muted'>
+            <span>© 2026 AMRA Notes AI</span>
+            <span>Your personal workspace</span>
+          </div>
+        </Container>
       </footer>
       {editor !== undefined && (
         <NoteEditor note={editor} onClose={() => setEditor(undefined)} />
